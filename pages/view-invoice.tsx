@@ -79,27 +79,9 @@ export default function ViewInvoice() {
       addDebugLog('=== PDF DOWNLOAD v3.1 STARTED ===');
       addDebugLog(`iOS: ${isProbablyIOS()}`);
       addDebugLog(`UA: ${navigator.userAgent.slice(0, 80)}`);
-      addDebugLog('Importing html2pdf...');
-
-      // Wrap generatePDF to intercept console logs
-      const originalLog = console.log;
-      const originalError = console.error;
-      
-      console.log = (...args) => {
-        addDebugLog(args.join(' '));
-        originalLog(...args);
-      };
-      console.error = (...args) => {
-        addDebugLog('ERROR: ' + args.join(' '));
-        originalError(...args);
-      };
-
+      // Keep diagnostics local to this page; replacing console causes recursive logging.
       addDebugLog('Calling generatePDF...');
       const result = await generatePDF(invoiceData);
-      
-      // Restore original console
-      console.log = originalLog;
-      console.error = originalError;
       
       addDebugLog('generatePDF completed!');
       addDebugLog(`Result method: ${result.method}`);
