@@ -42,6 +42,7 @@ export function InvoiceReview({ invoiceData }: InvoiceReviewProps) {
 
   const grandTotal = lineItemsWithTotals.reduce((sum, item) => sum + item.total, 0);
   const includeJudgeSignature = !!invoiceData.customFields?.includeJudgeSignature;
+  const showJudgeDistrict = includeJudgeSignature && (!invoiceData.customFields?.judgeSignatureName || invoiceData.customFields.judgeSignatureName === 'Judge R. Bruce Boyer');
 
   const persistInvoiceToDatabase = async (finalizedData: FinalizedInvoice) => {
     const response = await fetch('/api/invoices/save', {
@@ -359,7 +360,7 @@ export function InvoiceReview({ invoiceData }: InvoiceReviewProps) {
               {invoiceData.customFields?.comments && (
                 <div className="mb-6 sm:mb-8 bg-yellow-50 border border-yellow-200 rounded-lg p-4">
                   <h3 className="text-lg font-semibold text-gray-800 mb-2">Invoice Comments:</h3>
-                  <p className="text-sm text-gray-700 whitespace-pre-line">
+                  <p className="text-sm text-gray-700 whitespace-pre-wrap break-words">
                     {invoiceData.customFields.comments}
                   </p>
                 </div>
@@ -383,7 +384,7 @@ export function InvoiceReview({ invoiceData }: InvoiceReviewProps) {
                       {lineItemsWithTotals.map((item, index) => (
                         <tr key={index} className="hover:bg-gray-50">
                           <td className="border border-gray-200 px-4 py-3 text-center text-gray-800">{item.number}</td>
-                          <td className="border border-gray-200 px-4 py-3 text-gray-800 whitespace-pre-line">{item.description}</td>
+                          <td className="border border-gray-200 px-4 py-3 text-gray-800 whitespace-pre-wrap break-words">{item.description}</td>
                           <td className="border border-gray-200 px-4 py-3 text-center text-gray-800">{item.quantity}</td>
                           <td className="border border-gray-200 px-4 py-3 text-right text-gray-800">{formatCurrency(item.rate)}</td>
                           <td className="border border-gray-200 px-4 py-3 text-right font-semibold text-gray-800">{formatCurrency(item.total)}</td>
@@ -419,7 +420,7 @@ export function InvoiceReview({ invoiceData }: InvoiceReviewProps) {
                         </div>
                       </div>
                       <div className="space-y-2">
-                        <p className="font-medium text-gray-800">{item.description}</p>
+                        <p className="font-medium text-gray-800 whitespace-pre-wrap break-words">{item.description}</p>
                         <div className="flex justify-between text-sm text-gray-600">
                           <span>Quantity: {item.quantity}</span>
                           <span>Rate: {formatCurrency(item.rate)}</span>
@@ -479,9 +480,9 @@ export function InvoiceReview({ invoiceData }: InvoiceReviewProps) {
 
               {/* Signature */}
               <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start space-y-6 sm:space-y-0 sm:space-x-8 mt-4">
-                <div className="text-center sm:text-left">
+                <div className={`text-center sm:text-left ${showJudgeDistrict ? 'sm:pb-5' : ''}`}>
                   <p className="text-gray-600 font-medium mb-2">Court Reporter Signature:</p>
-                  <div className="inline-block origin-top-left transform scale-[0.61875] relative top-3 mb-0">
+                  <div className="block origin-bottom-left transform scale-[0.61875]">
                     <SignatureImage showDetails={false} />
                   </div>
                   <div className="border-t border-gray-400 w-64 mx-auto sm:mx-0 mb-1" />
@@ -496,6 +497,9 @@ export function InvoiceReview({ invoiceData }: InvoiceReviewProps) {
                     <p className="text-gray-500 text-sm">
                       {invoiceData.customFields?.judgeSignatureName || 'Judge R. Bruce Boyer'}
                     </p>
+                    {showJudgeDistrict && (
+                      <p className="text-gray-500 text-sm">22nd Judicial District</p>
+                    )}
                   </div>
                 )}
               </div>

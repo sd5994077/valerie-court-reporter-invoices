@@ -24,6 +24,7 @@ export function SignatureImage({ showDetails = true }: SignatureImageProps) {
           style={{
             fontFamily: "'Great Vibes', 'Dancing Script', 'Brush Script MT', cursive",
             fontSize: '52px',
+            whiteSpace: 'nowrap',
             lineHeight: '1.2',
             marginBottom: showDetails ? '8px' : '0px',
             color: '#7c3aed',

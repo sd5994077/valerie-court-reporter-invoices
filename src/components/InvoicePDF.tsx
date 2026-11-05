@@ -17,6 +17,7 @@ export function InvoicePDF({ invoiceData }: InvoicePDFProps) {
 
   const grandTotal = lineItemsWithTotals.reduce((sum, item) => sum + item.total, 0);
   const includeJudgeSignature = !!invoiceData.customFields?.includeJudgeSignature;
+  const showJudgeDistrict = includeJudgeSignature && (!invoiceData.customFields?.judgeSignatureName || invoiceData.customFields.judgeSignatureName === 'Judge R. Bruce Boyer');
   const serviceTypeValue = invoiceData.customFields?.serviceType === 'Other'
     ? (invoiceData.customFields?.serviceTypeOther || 'Other')
     : invoiceData.customFields?.serviceType;
@@ -164,7 +165,7 @@ export function InvoicePDF({ invoiceData }: InvoicePDFProps) {
               <div style={{ fontWeight: 700, color: '#92400e', fontSize: 13, marginBottom: 6 }}>
                 Invoice Comments:
               </div>
-              <div style={{ whiteSpace: 'pre-line', color: '#374151', fontSize: 13 }}>
+              <div style={{ whiteSpace: 'pre-wrap', overflowWrap: 'break-word', color: '#374151', fontSize: 13 }}>
                 {invoiceData.customFields.comments}
               </div>
             </div>
@@ -244,7 +245,7 @@ export function InvoicePDF({ invoiceData }: InvoicePDFProps) {
                   padding: tdPad,
                   fontSize: '13px',
                   verticalAlign: 'top',
-                  whiteSpace: 'pre-line',
+                  whiteSpace: 'pre-wrap',
                   wordBreak: 'break-word',
                   lineHeight: dense ? 1.35 : 1.45
                 }}>
@@ -381,11 +382,11 @@ export function InvoicePDF({ invoiceData }: InvoicePDFProps) {
         marginBottom: dense ? '16px' : '24px',
         pageBreakInside: 'avoid'
       }}>
-        <div>
+        <div style={{ paddingBottom: showJudgeDistrict && !compact ? '17.4px' : 0 }}>
           <p style={{ color: '#666', fontWeight: 500, margin: '0 0 6px 0', fontSize: 14 }}>
             Court Reporter Signature:
           </p>
-          <div style={{ transform: 'scale(0.61875)', transformOrigin: 'left top', display: 'inline-block', position: 'relative', top: 12, marginBottom: dense ? 0 : 2 }}>
+          <div style={{ transform: 'scale(0.61875)', transformOrigin: 'left bottom', display: 'block' }}>
             <SignatureImage showDetails={false} />
           </div>
           <div style={{ borderTop: '1px solid #9ca3af', width: '260px', marginBottom: 4 }} />
@@ -401,6 +402,9 @@ export function InvoicePDF({ invoiceData }: InvoicePDFProps) {
             <p style={{ color: '#6b7280', fontSize: 12, margin: 0 }}>
               {invoiceData.customFields?.judgeSignatureName || 'Judge R. Bruce Boyer'}
             </p>
+            {showJudgeDistrict && (
+              <p style={{ color: '#6b7280', fontSize: 12, margin: 0 }}>22nd Judicial District</p>
+            )}
           </div>
         )}
       </div>

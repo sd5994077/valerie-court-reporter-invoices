@@ -61,6 +61,7 @@ export default function ViewInvoice() {
   }));
   
   const grandTotal = lineItemsWithTotals.reduce((sum, item) => sum + item.total, 0);
+  const showJudgeDistrict = !!invoiceData?.customFields?.includeJudgeSignature && (!invoiceData.customFields.judgeSignatureName || invoiceData.customFields.judgeSignatureName === 'Judge R. Bruce Boyer');
 
   const addDebugLog = (msg: string) => {
     const timestamp = new Date().toLocaleTimeString();
@@ -268,6 +269,13 @@ export default function ViewInvoice() {
                 </div>
               </div>
 
+              {invoiceData.customFields?.comments && (
+                <div className="mb-8 bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                  <h3 className="text-lg font-semibold text-gray-800 mb-2">Invoice Comments:</h3>
+                  <p className="text-sm text-gray-700 whitespace-pre-wrap break-words">{invoiceData.customFields.comments}</p>
+                </div>
+              )}
+
               {/* Line Items Table */}
               <div className="mb-8">
                 <table className="w-full border-collapse border border-gray-200">
@@ -284,7 +292,7 @@ export default function ViewInvoice() {
                     {lineItemsWithTotals.map((item, index) => (
                       <tr key={index} className="hover:bg-gray-50">
                         <td className="border border-gray-200 px-4 py-3 text-center">{item.number}</td>
-                        <td className="border border-gray-200 px-4 py-3">{item.description}</td>
+                        <td className="border border-gray-200 px-4 py-3 whitespace-pre-wrap break-words">{item.description}</td>
                         <td className="border border-gray-200 px-4 py-3 text-center">{item.quantity}</td>
                         <td className="border border-gray-200 px-4 py-3 text-right">{formatCurrency(item.rate)}</td>
                         <td className="border border-gray-200 px-4 py-3 text-right font-semibold">{formatCurrency(item.total)}</td>
@@ -349,10 +357,10 @@ export default function ViewInvoice() {
               </div>
 
               {/* Signature & Footer */}
-              <div className="flex justify-between items-end">
-                <div>
+              <div className="flex flex-col md:flex-row md:justify-between md:items-end gap-6">
+                <div className={showJudgeDistrict ? 'md:pb-5' : ''}>
                   <p className="text-gray-600 font-medium mb-2">Court Reporter Signature:</p>
-                  <div className="inline-block origin-top-left transform scale-[0.61875] relative top-3 mb-0">
+                  <div className="block origin-bottom-left transform scale-[0.61875]">
                     <SignatureImage showDetails={false} />
                   </div>
                   <div className="border-t border-gray-400 w-64 mb-1" />
@@ -360,6 +368,15 @@ export default function ViewInvoice() {
                     Valerie De Leon, CSR #13025
                   </p>
                 </div>
+                {invoiceData.customFields?.includeJudgeSignature && (
+                  <div>
+                    <div className="border-t border-gray-400 w-64 mb-1" />
+                    <p className="text-gray-500 text-sm">{invoiceData.customFields.judgeSignatureName || 'Judge R. Bruce Boyer'}</p>
+                    {showJudgeDistrict && (
+                      <p className="text-gray-500 text-sm">22nd Judicial District</p>
+                    )}
+                  </div>
+                )}
                 <div className="text-right">
                   <p className="text-gray-600 font-medium">Date:</p>
                   <p className="text-gray-800">{formatDate(invoiceData.date)}</p>

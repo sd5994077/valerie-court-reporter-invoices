@@ -11,7 +11,21 @@ const compiled = ts.transpileModule(source, {
 }).outputText;
 const loaded = { exports: {} };
 new Function('exports', 'module', compiled)(loaded.exports, loaded);
-const { formatDate } = loaded.exports;
+const { formatDate, getLocalDate } = loaded.exports;
+
+test('new invoice dates use the local day on either side of UTC midnight', () => {
+  const originalZone = process.env.TZ;
+  try {
+    process.env.TZ = 'America/Chicago';
+    assert.equal(getLocalDate(new Date('2026-11-05T02:15:00Z')), '2026-11-04');
+    assert.equal(getLocalDate(new Date('2027-01-01T02:00:00Z')), '2026-12-31');
+    process.env.TZ = 'Asia/Tokyo';
+    assert.equal(getLocalDate(new Date('2026-11-04T16:00:00Z')), '2026-11-05');
+  } finally {
+    if (originalZone === undefined) delete process.env.TZ;
+    else process.env.TZ = originalZone;
+  }
+});
 
 test('invoice and hearing dates retain their calendar day across timezones', () => {
   const originalZone = process.env.TZ;

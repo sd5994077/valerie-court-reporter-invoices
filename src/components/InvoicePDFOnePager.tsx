@@ -89,7 +89,7 @@ export function InvoicePDFOnePager({ invoiceData }: { invoiceData: InvoiceFormDa
             <div style={{ fontWeight: 800, fontSize: 11.5, color: '#92400e', marginBottom: 6, letterSpacing: 0.2 }}>
               INVOICE COMMENTS
             </div>
-            <div style={{ fontSize: 12, color: '#374151', whiteSpace: 'pre-line' }}>
+            <div style={{ fontSize: 12, color: '#374151', whiteSpace: 'pre-wrap', overflowWrap: 'break-word' }}>
               {invoiceData.customFields.comments}
             </div>
           </div>
@@ -117,7 +117,7 @@ export function InvoicePDFOnePager({ invoiceData }: { invoiceData: InvoiceFormDa
           <tbody>
             {items.map((it, i) => (
               <tr key={i} style={{ borderBottom: '1px solid #f3f4f6' }}>
-                <td style={{ padding: cellPad, verticalAlign: 'top', textAlign: 'left', wordBreak: 'break-word', whiteSpace: 'pre-line', fontSize: 11.5 }}>{it.description}</td>
+                <td style={{ padding: cellPad, verticalAlign: 'top', textAlign: 'left', wordBreak: 'break-word', whiteSpace: 'pre-wrap', fontSize: 11.5 }}>{it.description}</td>
                 <td style={{ padding: cellPad, verticalAlign: 'top', fontSize: 11.5 }}>{invoiceData.lineItems[i]?.notes || ''}</td>
                 <td style={{ padding: cellPad, verticalAlign: 'top', fontSize: 11.5 }}>{invoiceData.customFields?.dateOfHearing ? formatDate(invoiceData.customFields.dateOfHearing) : ''}</td>
                 <td style={{ padding: cellPad, verticalAlign: 'top', textAlign: 'right', fontWeight: 700, fontSize: 11.5 }}>{formatCurrency(it.total)}</td>

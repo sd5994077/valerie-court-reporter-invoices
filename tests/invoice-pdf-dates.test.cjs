@@ -21,6 +21,17 @@ for (const extension of ['.ts', '.tsx']) {
 const { InvoicePDF } = require('../src/components/InvoicePDF.tsx');
 const { InvoicePDFOnePager } = require('../src/components/InvoicePDFOnePager.tsx');
 
+test('standard invoice identifies Judge Boyer’s district only when his signature is included', () => {
+  const invoiceData = { date: '2026-11-04', dueDate: '2026-12-04', lineItems: [],
+    customFields: { includeJudgeSignature: true } };
+  const render = () => renderToStaticMarkup(React.createElement(InvoicePDF, { invoiceData }));
+  assert.match(render(), /Judge R\. Bruce Boyer<\/p><p[^>]*>22nd Judicial District<\/p>/);
+  invoiceData.customFields.judgeSignatureName = 'Judge Jane Smith';
+  assert.doesNotMatch(render(), /22nd Judicial District/);
+  invoiceData.customFields.includeJudgeSignature = false;
+  assert.doesNotMatch(render(), /Judge Jane Smith|22nd Judicial District/);
+});
+
 for (const [name, Component] of [['standard', InvoicePDF], ['one-page', InvoicePDFOnePager]]) {
   test(`${name} PDF renders the entered invoice and hearing dates in Central time`, () => {
     const originalZone = process.env.TZ;

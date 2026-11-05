@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import type { InvoiceFormData } from '../types/invoice';
-import { formatCurrency, roundToTwoDecimals } from '../utils/formatters';
+import { formatCurrency, getLocalDate, roundToTwoDecimals } from '../utils/formatters';
 import { getNextInvoiceNumberPreview } from '../utils/invoiceNumberGenerator';
 
 interface InvoiceFormProps {
@@ -11,7 +11,9 @@ interface InvoiceFormProps {
 
 export function InvoiceForm({ onSubmit, onPreview, draftData }: InvoiceFormProps) {
   // Invoice Details
-  const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+  const [date, setDate] = useState('');
+  // Set the default in the browser, whose timezone may differ from the server's.
+  useEffect(() => { setDate(getLocalDate()); }, []);
   const [county, setCounty] = useState('');
   const [coaNum, setCoaNum] = useState('');
   const [causeNumber, setCauseNumber] = useState('');
@@ -280,9 +282,12 @@ export function InvoiceForm({ onSubmit, onPreview, draftData }: InvoiceFormProps
       ? customJudgeSignatureName.trim()
       : 'Judge R. Bruce Boyer';
 
+    const dueDate = new Date();
+    dueDate.setDate(dueDate.getDate() + 30);
+
     const formData: InvoiceFormData = {
       date,
-      dueDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+      dueDate: getLocalDate(dueDate),
       invoiceNumber,
       // manualClient kept for backward compatibility but not used in new invoices
       manualClient: {
@@ -312,7 +317,7 @@ export function InvoiceForm({ onSubmit, onPreview, draftData }: InvoiceFormProps
         includeJudgeSignature,
         judgeName: finalJudgeName,
         judgeSignatureName: includeJudgeSignature ? judgeSignatureName : undefined,
-        comments: comments.trim() ? comments.trim() : undefined,
+        comments: comments.trim() ? comments : undefined,
         serviceType: serviceType as 'Appeal' | 'Transcript' | 'Other' | undefined,
         serviceTypeOther: serviceType === 'Other' ? serviceTypeOther : undefined
       }
@@ -328,7 +333,7 @@ export function InvoiceForm({ onSubmit, onPreview, draftData }: InvoiceFormProps
       // ...
 
       // Populate invoice details
-      setDate(draftData.date || new Date().toISOString().split('T')[0]);
+      setDate(draftData.date || getLocalDate());
       // Populate invoice number parts (INV-YYYY-####)
       const inv = draftData.invoiceNumber || '';
       const match = inv.match(/^INV-(\d{4})-(\d{4})$/);
