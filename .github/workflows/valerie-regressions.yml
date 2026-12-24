@@ -63,3 +63,5 @@ jobs:
         run: npx --no-install tsc --noEmit
       - name: Build app without provider credentials
         run: npm run build
+      - name: Check the PDF deployment bundle
+        run: node scripts/check-pdf-bundle.cjs
