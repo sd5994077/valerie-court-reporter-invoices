@@ -104,8 +104,7 @@ export async function sendSMS(notification: DueNotification): Promise<void> {
   });
 
   if (validRecipients.length === 0) {
-    console.warn('[SMS] No valid recipients after validation');
-    return;
+    throw new Error('SMS not sent: no valid recipient phone numbers');
   }
 
   // Truncate message if needed
