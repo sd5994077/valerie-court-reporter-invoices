@@ -8,4 +8,4 @@ The staging branch is staging. Main is the Vercel production source. Do not repo
 4. Record the prior deployment and verify database compatibility and restore options. A Vercel rollback switches application builds. A separate recovery decision is required for database changes.
 5. Preserve staging and verify that any production-only fix is reconciled into it. Keep the same procedure for hotfixes.
 
-A new CI workflow reports checks. The owner must approve enforcement changes and verify that GitHub requires the check on both branches before relying on it.
+The regression workflow uses Node 22, the configured Vercel runtime major. It tests the GitHub PR merge revision against the event base and head, then runs tests, lint, type checking and an app build without provider credentials. The owner must approve enforcement changes and verify that GitHub requires the check on both branches before relying on it.

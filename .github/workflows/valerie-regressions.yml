@@ -21,13 +21,37 @@ jobs:
           ref: ${{ github.sha }}
           persist-credentials: false
       - name: Verify checkout
+        shell: bash
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          printf 'Tested revision %s\n' "$GITHUB_SHA"
+          set -euo pipefail
+          candidate=$(git rev-parse --verify HEAD)
+          test "$candidate" = "$GITHUB_SHA"
+          case "$GITHUB_EVENT_NAME" in
+            pull_request)
+              # Read raw parents because checkout fetches only the event revision.
+              mapfile -t parents < <(git cat-file commit "$candidate" | sed -n '/^$/q; s/^parent //p')
+              if [[ ${#parents[@]} -ne 2 || ${parents[0]} != "$PR_BASE_SHA" || ${parents[1]} != "$PR_HEAD_SHA" ]]; then
+                echo 'Checkout does not match the pull request base and head.' >&2
+                exit 1
+              fi
+              printf 'PR base %s\nPR head %s\n' "$PR_BASE_SHA" "$PR_HEAD_SHA"
+              ;;
+            push)
+              test "$GITHUB_REF" = 'refs/heads/staging'
+              ;;
+            *)
+              echo 'Unsupported GitHub event.' >&2
+              exit 1
+              ;;
+          esac
+          printf 'Tested revision %s\nCandidate tree %s\n' "$candidate" "$(git rev-parse 'HEAD^{tree}')"
       - name: Set up Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version: '24'
+          node-version: '22'
           cache: npm
       - name: Install locked dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
@@ -37,3 +61,5 @@ jobs:
         run: npm run lint
       - name: Check types
         run: npx --no-install tsc --noEmit
+      - name: Build app without provider credentials
+        run: npm run build
